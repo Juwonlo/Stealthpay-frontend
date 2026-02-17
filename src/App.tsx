@@ -9,6 +9,7 @@ import PaymentLinkPage from './pages/PaymentLinkPage';
 import AssetsPage from './pages/AssetsPage';
 import ActivityPage from './pages/ActivityPage';
 import SettingsPage from './pages/SettingsPage';
+import StyleGuidePage from './pages/StyleGuidePage';
 import { Page } from './types';
 
 export default function StealthPayApp() {
