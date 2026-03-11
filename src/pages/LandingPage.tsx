@@ -2,7 +2,7 @@
 import React from 'react';
 import { Shield, Zap, Wallet, Eye, CheckCircle, Lock } from 'lucide-react';
 import FeatureCard from '../components/FeatureCard';
-import { Page } from '../types';
+import type { Page } from '../types';
 
 interface LandingPageProps {
   onNavigate: (page: Page) => void;
@@ -27,10 +27,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             <a href="#" className="hover:text-white transition-colors">Pricing</a>
           </div>
           <button 
-            onClick={() => onNavigate('setup')}
+            onClick={() => onNavigate('overview')}
             className="px-6 py-2.5 bg-[#8B5CF6] text-white rounded-lg font-semibold hover:bg-[#7C3AED] transition-all transform active:scale-95 shadow-lg shadow-indigo-500/20"
           >
-            Connect Wallet
+            Launch App
           </button>
         </div>
       </nav>
@@ -52,10 +52,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </p>
           <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
             <button 
-              onClick={() => onNavigate('setup')}
+              onClick={() => onNavigate('overview')}
               className="px-8 py-4 bg-[#8B5CF6] text-white rounded-xl font-bold text-lg hover:bg-[#7C3AED] transition-all transform hover:-translate-y-1 animate-glow"
             >
-              Get Started
+              Launch App
             </button>
             <button 
               onClick={() => onNavigate('send')}

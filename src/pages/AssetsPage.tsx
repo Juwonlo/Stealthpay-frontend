@@ -1,25 +1,21 @@
 
 import React from 'react';
-import { Wallet, Plus, ArrowUpRight, Search } from 'lucide-react';
+import { Plus, ArrowUpRight, Search } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
-import { Page } from '../types';
+import { usePortfolio } from '../hooks/usePortfolio';
+import type { Page } from '../types';
 
 const AssetsPage: React.FC<{ onNavigate: (page: Page) => void }> = ({ onNavigate }) => {
-  const assets = [
-    { name: 'Ethereum', symbol: 'ETH', balance: '5.241', usd: '$12,410.20', change: '+2.4%' },
-    { name: 'USD Coin', symbol: 'USDC', balance: '25,240.00', usd: '$25,240.00', change: '0.0%' },
-    { name: 'Polygon', symbol: 'MATIC', balance: '8,420.00', usd: '$5,200.04', change: '-1.2%' },
-    { name: 'Tether', symbol: 'USDT', balance: '0.00', usd: '$0.00', change: '0.0%' },
-  ];
+  const { assets, totalUsdLabel, statusLabel, isConnected } = usePortfolio();
 
   return (
-    <div className="flex min-h-screen bg-[#18181B]">
+    <div className="flex min-h-screen flex-col bg-[#18181B] md:flex-row">
       <Sidebar currentPage="assets" onNavigate={onNavigate} />
-      <main className="flex-1 p-8">
-        <header className="flex justify-between items-start mb-10">
+      <main className="flex-1 p-4 md:p-8">
+        <header className="mb-10 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
             <h1 className="text-4xl font-bold mb-2">My Assets</h1>
-            <p className="text-[#A1A1AA] text-sm font-medium">Manage your private liquidity and shielded balances.</p>
+            <p className="text-[#A1A1AA] text-sm font-medium">{statusLabel}</p>
           </div>
           <button className="flex items-center gap-2 px-6 py-3 bg-[#8B5CF6] text-white rounded-xl font-bold hover:bg-[#7C3AED] transition-all">
             <Plus size={20} /> Shield New Asset
@@ -29,8 +25,8 @@ const AssetsPage: React.FC<{ onNavigate: (page: Page) => void }> = ({ onNavigate
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
           <div className="bg-[#27272A] border border-[#3F3F46] p-6 rounded-2xl">
             <div className="text-[10px] font-bold text-[#71717A] uppercase mb-4 tracking-widest">Net Worth</div>
-            <div className="text-3xl font-bold">$42,850.24</div>
-            <div className="text-xs text-[#10B981] mt-1 font-bold">▲ 4.2% (24h)</div>
+            <div className="text-3xl font-bold">{totalUsdLabel}</div>
+            <div className="text-xs text-[#A1A1AA] mt-1 font-bold">{statusLabel}</div>
           </div>
           {/* Add more metric cards if needed */}
         </div>
@@ -42,7 +38,8 @@ const AssetsPage: React.FC<{ onNavigate: (page: Page) => void }> = ({ onNavigate
               <input type="text" placeholder="Search tokens..." className="w-full bg-[#18181B] border border-[#3F3F46] rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-[#8B5CF6]" />
             </div>
           </div>
-          <table className="w-full text-left">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left">
             <thead>
               <tr className="border-b border-[#3F3F46] bg-[#18181B]/50">
                 <th className="px-6 py-4 text-xs font-bold text-[#71717A] uppercase">Asset</th>
@@ -63,8 +60,8 @@ const AssetsPage: React.FC<{ onNavigate: (page: Page) => void }> = ({ onNavigate
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-5 font-medium">{asset.balance}</td>
-                  <td className="px-6 py-5 text-right font-bold">{asset.usd}</td>
+                  <td className="px-6 py-5 font-medium">{asset.balanceLabel}</td>
+                  <td className="px-6 py-5 text-right font-bold">{asset.usdLabel}</td>
                   <td className="px-6 py-5 text-right">
                     <button className="text-[#8B5CF6] hover:text-white font-bold text-xs uppercase flex items-center gap-1 ml-auto">
                       Trade <ArrowUpRight size={14} />
@@ -72,8 +69,16 @@ const AssetsPage: React.FC<{ onNavigate: (page: Page) => void }> = ({ onNavigate
                   </td>
                 </tr>
               ))}
+              {!assets.length ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-sm text-[#A1A1AA]">
+                    {isConnected ? 'No asset balances loaded yet.' : 'Connect wallet to load balances.'}
+                  </td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
+          </div>
         </div>
       </main>
     </div>

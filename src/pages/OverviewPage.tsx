@@ -1,24 +1,28 @@
 
 import React from 'react';
-import { TrendingUp, ArrowUpRight, ArrowDownLeft, Shield, Wallet, Layers, Eye } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, Shield, Layers, Eye } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import PrivacyGuardian from '../components/PrivacyGuardian';
-import { Page } from '../types';
+import { usePortfolio } from '../hooks/usePortfolio';
+import type { Page } from '../types';
 
 interface OverviewPageProps {
   onNavigate: (page: Page) => void;
 }
 
 const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigate }) => {
+  const privacyScore: number | null = null;
+  const { assets, totalUsdLabel, statusLabel, isConnected } = usePortfolio();
+
   return (
-    <div className="flex min-h-screen bg-[#18181B]">
+    <div className="flex min-h-screen flex-col bg-[#18181B] md:flex-row">
       <Sidebar currentPage="overview" onNavigate={onNavigate} />
 
-      <main className="flex-1 p-8 overflow-y-auto">
-        <header className="flex items-start justify-between mb-10">
+      <main className="flex-1 overflow-y-auto p-4 md:p-8">
+        <header className="mb-10 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
             <h1 className="text-4xl font-bold mb-1">Portfolio Overview</h1>
-            <p className="text-[#A1A1AA] text-sm">Welcome back, your financial privacy is active.</p>
+            <p className="text-[#A1A1AA] text-sm">{statusLabel}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-[10px] font-bold text-[#10B981] uppercase tracking-widest">
@@ -36,17 +40,16 @@ const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigate }) => {
             
             <div className="flex items-center justify-between mb-8">
               <div className="text-[10px] font-bold text-[#71717A] uppercase tracking-[0.2em]">Total Private Balance</div>
-              <div className="flex items-center gap-1 text-[#10B981] text-sm font-bold">
-                <TrendingUp size={16} /> +12.5%
+              <div className="flex items-center gap-1 text-[#A1A1AA] text-sm font-bold">
+                {statusLabel}
               </div>
             </div>
 
             <div className="flex items-baseline gap-4 mb-8">
-              <span className="text-6xl font-bold tracking-tighter">$42,850.24</span>
-              <span className="text-[#A1A1AA] text-lg">USD</span>
+              <span className="text-5xl md:text-6xl font-bold tracking-tighter">{totalUsdLabel}</span>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <button 
                 onClick={() => onNavigate('send')}
                 className="flex items-center justify-center gap-2 py-4 bg-[#8B5CF6] text-white rounded-2xl font-bold hover:bg-[#7C3AED] transition-all transform active:scale-95 shadow-lg shadow-indigo-500/20"
@@ -86,18 +89,18 @@ const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigate }) => {
                   strokeWidth="8"
                   fill="transparent"
                   strokeDasharray={364}
-                  strokeDashoffset={364 - (364 * 85) / 100}
+                  strokeDashoffset={364 - (364 * (privacyScore ?? 0)) / 100}
                   className="text-[#8B5CF6]"
                 />
               </svg>
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                <div className="text-3xl font-bold">85</div>
+                <div className="text-3xl font-bold">{privacyScore ?? '--'}</div>
                 <div className="text-[10px] text-[#71717A] uppercase font-bold">Score</div>
               </div>
             </div>
-            <h3 className="text-xl font-bold mb-2">Excellent Privacy</h3>
+            <h3 className="text-xl font-bold mb-2">Privacy Score Pending</h3>
             <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Your identity is well-protected. Use shielded addresses for your next two transactions to reach 95%.
+              Privacy analytics will render after recent transactions are indexed.
             </p>
           </div>
         </div>
@@ -111,11 +114,7 @@ const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigate }) => {
             </div>
             
             <div className="bg-[#27272A] border border-[#3F3F46] rounded-2xl overflow-hidden">
-              {[
-                { name: 'Ethereum', symbol: 'ETH', balance: '5.241', usd: '$12,410.20', icon: 'Ξ', color: 'bg-indigo-500' },
-                { name: 'USD Coin', symbol: 'USDC', balance: '25,240.00', usd: '$25,240.00', icon: '$', color: 'bg-blue-500' },
-                { name: 'Polygon', symbol: 'MATIC', balance: '8,420.00', usd: '$5,200.04', icon: '◆', color: 'bg-purple-600' },
-              ].map((asset, i) => (
+              {assets.map((asset, i) => (
                 <div key={i} className="flex items-center gap-4 p-5 hover:bg-[#3F3F46]/50 transition-colors border-b border-[#3F3F46] last:border-0 cursor-pointer">
                   <div className={`w-10 h-10 rounded-full ${asset.color} flex items-center justify-center font-bold text-white shadow-lg shadow-black/20`}>
                     {asset.icon}
@@ -125,11 +124,16 @@ const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigate }) => {
                     <div className="text-xs text-[#71717A]">{asset.symbol}</div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold">{asset.balance}</div>
-                    <div className="text-xs text-[#71717A]">{asset.usd}</div>
+                    <div className="font-bold">{asset.balanceLabel}</div>
+                    <div className="text-xs text-[#71717A]">{asset.usdLabel}</div>
                   </div>
                 </div>
               ))}
+              {!assets.length ? (
+                <div className="p-5 text-sm text-[#A1A1AA]">
+                  {isConnected ? 'No asset data loaded yet.' : 'Connect wallet to load asset data.'}
+                </div>
+              ) : null}
             </div>
           </div>
 

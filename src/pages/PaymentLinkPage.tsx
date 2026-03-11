@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Shield, Lock } from 'lucide-react';
-import { Page, Token } from '../types';
+import type { Page, Token } from '../types';
 
 interface PaymentLinkPageProps {
   onNavigate: (page: Page) => void;

@@ -1,53 +1,146 @@
-
-import React, { useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import LandingPage from './pages/LandingPage';
-import SetupPage from './pages/SetupPage';
-import OverviewPage from './pages/OverviewPage';
-import SendPage from './pages/SendPage';
-import InboxPage from './pages/InboxPage';
-import PaymentLinkPage from './pages/PaymentLinkPage';
-import AssetsPage from './pages/AssetsPage';
-import ActivityPage from './pages/ActivityPage';
-import SettingsPage from './pages/SettingsPage';
-import StyleGuidePage from './pages/StyleGuidePage';
-import { Page } from './types';
+import type { Page } from './types';
+
+const SetupPage = lazy(() => import('./pages/SetupPage'));
+const OverviewPage = lazy(() => import('./pages/OverviewPage'));
+const SendPage = lazy(() => import('./pages/SendPage'));
+const InboxPage = lazy(() => import('./pages/InboxPage'));
+const PaymentLinkPage = lazy(() => import('./pages/PaymentLinkPage'));
+const AssetsPage = lazy(() => import('./pages/AssetsPage'));
+const ActivityPage = lazy(() => import('./pages/ActivityPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const StyleGuidePage = lazy(() => import('./pages/StyleGuidePage'));
+
+const APP_PAGES: Page[] = [
+  'landing',
+  'setup',
+  'overview',
+  'send',
+  'inbox',
+  'payment-link',
+  'settings',
+  'assets',
+  'activity',
+  'style-guide',
+];
+
+function isAppPage(value: string): value is Page {
+  return APP_PAGES.includes(value as Page);
+}
+
+function hashToPage(hash: string): Page {
+  const candidate = hash.replace(/^#/, '').trim();
+  return isAppPage(candidate) ? candidate : 'landing';
+}
 
 export default function StealthPayApp() {
-  const [currentPage, setCurrentPage] = useState<Page>('landing');
+  const [currentPage, setCurrentPage] = useState<Page>(() => {
+    if (typeof window === 'undefined') {
+      return 'landing';
+    }
+    return hashToPage(window.location.hash);
+  });
+  const [activeAddress, setActiveAddress] = useState('');
+
+  const navigate = useCallback((page: Page) => {
+    if (typeof window === 'undefined') {
+      setCurrentPage(page);
+      return;
+    }
+
+    const nextHash = `#${page}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+      return;
+    }
+
+    setCurrentPage(page);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const syncFromHash = () => {
+      const nextPage = hashToPage(window.location.hash);
+      setCurrentPage(nextPage);
+
+      const normalizedHash = `#${nextPage}`;
+      if (window.location.hash !== normalizedHash) {
+        window.history.replaceState(null, '', normalizedHash);
+      }
+    };
+
+    if (!window.location.hash) {
+      window.history.replaceState(null, '', '#landing');
+    }
+
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+    };
+  }, []);
 
   const renderPage = () => {
     switch (currentPage) {
-      case 'landing': return <LandingPage onNavigate={setCurrentPage} />;
-      case 'setup': return <SetupPage onNavigate={setCurrentPage} />;
-      case 'overview': return <OverviewPage onNavigate={setCurrentPage} />;
-      case 'send': return <SendPage onNavigate={setCurrentPage} />;
-      case 'inbox': return <InboxPage onNavigate={setCurrentPage} />;
-      case 'payment-link': return <PaymentLinkPage onNavigate={setCurrentPage} />;
-      case 'assets': return <AssetsPage onNavigate={setCurrentPage} />;
-      case 'activity': return <ActivityPage onNavigate={setCurrentPage} />;
-      case 'settings': return <SettingsPage onNavigate={setCurrentPage} />;
-      default: return <LandingPage onNavigate={setCurrentPage} />;
+      case 'landing':
+        return <LandingPage onNavigate={navigate} />;
+      case 'setup':
+        return <SetupPage onNavigate={navigate} />;
+      case 'overview':
+        return <OverviewPage onNavigate={navigate} />;
+      case 'send':
+        return (
+          <SendPage
+            onNavigate={navigate}
+            activeAddress={activeAddress}
+            onAddressChange={setActiveAddress}
+          />
+        );
+      case 'inbox':
+        return (
+          <InboxPage
+            onNavigate={navigate}
+            activeAddress={activeAddress}
+            onAddressChange={setActiveAddress}
+          />
+        );
+      case 'payment-link':
+        return <PaymentLinkPage onNavigate={navigate} />;
+      case 'assets':
+        return <AssetsPage onNavigate={navigate} />;
+      case 'activity':
+        return (
+          <ActivityPage
+            onNavigate={navigate}
+            activeAddress={activeAddress}
+            onAddressChange={setActiveAddress}
+          />
+        );
+      case 'settings':
+        return <SettingsPage onNavigate={navigate} />;
+      case 'style-guide':
+        return <StyleGuidePage onNavigate={navigate} />;
+      default:
+        return <LandingPage onNavigate={navigate} />;
     }
   };
 
   return (
     <div className="min-h-screen bg-[#18181B] text-white">
-      {renderPage()}
-      
-      {/* Dev Preview Helper */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[1000] p-2 bg-[#27272A]/80 backdrop-blur border border-[#3F3F46] rounded-full flex gap-1 shadow-2xl scale-75 lg:scale-100">
-        {['landing', 'overview', 'send', 'inbox', 'payment-link'].map((p) => (
-          <button 
-            key={p}
-            onClick={() => setCurrentPage(p as Page)}
-            className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter transition-colors ${
-              currentPage === p ? 'bg-[#8B5CF6] text-white' : 'text-[#71717A] hover:text-white'
-            }`}
-          >
-            {p.replace('-', ' ')}
-          </button>
-        ))}
-      </div>
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center text-sm text-[#A1A1AA]">
+            Loading page...
+          </div>
+        }
+      >
+        {renderPage()}
+      </Suspense>
     </div>
   );
 }

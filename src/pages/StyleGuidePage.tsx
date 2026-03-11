@@ -1,7 +1,7 @@
 
 import React from 'react';
-import { Shield, Sparkles, Send, Inbox, ArrowLeft, Copy, Lock, Eye } from 'lucide-react';
-import { Page } from '../types';
+import { Shield, Send, Inbox, ArrowLeft, Copy, Lock, Eye } from 'lucide-react';
+import type { Page } from '../types';
 
 interface StyleGuidePageProps {
   onNavigate: (page: Page) => void;

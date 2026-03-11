@@ -15,11 +15,10 @@ const PrivacyGuardian: React.FC = () => {
         model: 'gemini-3-flash-preview',
         contents: `
           Act as a world-class blockchain privacy expert. 
-          Analyze this hypothetical user profile:
-          - Assets: 12,450 USDC, 5.2 ETH
-          - Transaction Hygiene: Uses stealth addresses for 85% of txs.
-          - Relay Usage: Frequent.
-          - Last 5 txs: 3 private, 2 public via mainnet.
+          Analyze this user profile with incomplete data:
+          - No verified balances available.
+          - No detailed transaction metadata available.
+          - User wants stronger wallet privacy defaults.
           
           Provide a concise (3-4 bullet points) privacy health check and one specific tip to reach 100% privacy.
           Keep the tone professional and security-focused.
